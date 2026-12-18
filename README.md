@@ -48,7 +48,7 @@ Repository structure for Team 33's Data Compression course project (**Problem 2:
 | Member | Focus | Target Files |
 | :--- | :--- | :--- |
 | **Member 1** | Dataset preparation (20+ photos, 4 categories, 8-bit grayscale, max side 512) & uniform quantizer baseline (`k = 1..7`, CR & RMSE) | `data/`, `src/preprocessing.py`, `src/member1_baseline.py`, `tests/test_member1_baseline.py` |
-| **Member 2** | Bitstream & file handling (`write_bits`, `read_bits`, packing/padding, binary header) | `src/member2_bitstream.py` |
+| **Member 2** | Bitstream & file handling (`write_bits`, `read_bits`, packing/padding, binary header) | `src/member2_bitstream.py`, `tests/test_member2_bitstream.py` |
 | **Member 3** | Quadtree encoder (`pad_image`, `encode_block`, recursive split/leaf, TL-TR-BL-BR order) | `src/member3_encoder.py` |
 | **Member 4** | Quadtree decoder (`decode_block`, tile reconstruction, padding removal, standalone decode) | `src/member4_decoder.py` |
 | **Member 5** | Integration & evaluation (`encode_image`, `decode_image`, test `[0, 8, 16, 32, 64]`, CR/RMSE, worst file) | `src/member5_integration.py`, `outputs/` |
@@ -103,3 +103,15 @@ python -m unittest tests/test_member1_baseline.py -v
 | 5 | 8 | 1.6000 | 2.3491 | `category_2_indoor/indoor_05.png` | 2.6474 |
 | 6 | 4 | 1.3333 | 1.2287 | `category_2_indoor/indoor_05.png` | 1.3932 |
 | 7 | 2 | 1.1429 | 0.7087 | `category_2_indoor/indoor_05.png` | 0.7643 |
+
+## Member 2 — Bitstream & Binary File Header (`src/member2_bitstream.py`)
+
+Handles packing `'0'`/`'1'` bitstrings to real binary files on disk, reading them back as bitstrings, and storing all metadata needed for standalone decoding inside a **72-bit (9-byte) header**:
+- `write_bits(bits, path)`: validates `'0'`/`'1'` input, pads the final byte with trailing `'0'`s, packs MSB-first into bytes, writes the file, and returns total bits on disk (`bytes * 8`).
+- `read_bits(path)`: reads all bytes from `path` and returns the full `'0'`/`'1'` bitstring.
+- `encode_header(height, width, threshold, tile_size=64)` / `decode_header(bits, pos=0)`: packs/unpacks `magic` (`"QT"`, 16 bits) + `height` (16 bits) + `width` (16 bits) + `threshold` (8 bits) + `tile_size` (16 bits).
+
+Run bitstream tests:
+```bash
+python -m unittest tests/test_member2_bitstream.py -v
+```
