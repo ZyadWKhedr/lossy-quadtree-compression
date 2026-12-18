@@ -1,6 +1,6 @@
-# Lossy Image Compression Project — Problem 2 (Quadtree Compression)
+# Lossy Image Compression — Team 33 (Quadtree Compression)
 
-Repository structure for the Data Compression course project (**Problem 2: Quadtree Compression**, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`).
+Repository structure for Team 33's Data Compression course project (**Problem 2: Quadtree Compression**, `TEAM = 33`, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`).
 
 ## Project Structure
 
@@ -39,7 +39,7 @@ Repository structure for the Data Compression course project (**Problem 2: Quadt
 │   ├── member_notes/                  # Each member's explanation & test results
 │   └── report/                        # Final report PDF (max 6 pages)
 └── submission/
-    └── team_number.py                 # Rename to team_<number>.py (final integrated file)
+    └── team_33.py                     # Final single-file integrated submission
 ```
 
 ## Team Responsibilities
@@ -52,11 +52,11 @@ Repository structure for the Data Compression course project (**Problem 2: Quadt
 | **Member 4** | Quadtree decoder (`decode_block`, tile reconstruction, padding removal, standalone decode) | `src/member4_decoder.py` |
 | **Member 5** | Integration & evaluation (`encode_image`, `decode_image`, test `[0, 8, 16, 32, 64]`, CR/RMSE, worst file) | `src/member5_integration.py`, `outputs/` |
 | **Member 6** | Visualization & analysis (RD curves vs baseline, category curves, 3 block-outline images, split/leaf share, blockiness/RMSE analysis) | `src/member6_visualization.py`, `outputs/figures/` |
-| **Member 7** | Testing, final integration (`team_<number>.py`), standalone & CR verification, final report (<= 6 pages) | `tests/`, `docs/report/`, `submission/` |
+| **Member 7** | Testing, final integration (`team_33.py`), standalone & CR verification, final report (<= 6 pages) | `tests/`, `docs/report/`, `submission/` |
 
-## Required Top-Level Definitions in Final Submission (`team_<number>.py`)
+## Required Top-Level Definitions in Final Submission (`team_33.py`)
 
-- **Constants**: `TEAM`, `PROBLEM = 2`, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`
+- **Constants**: `TEAM = 33`, `PROBLEM = 2`, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`
 - **Functions**:
   - `write_bits(bits, path)`
   - `read_bits(path)`
