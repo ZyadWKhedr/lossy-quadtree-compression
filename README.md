@@ -144,3 +144,82 @@ The implementation was tested independently using:
 - The official 4 × 4 quadtree example from the project specification, which produces exactly **61 bits**.
 
 The implementation is kept modular in `src/member3_encoder.py` and is ready for integration with Member 4's decoder and Member 5's compression pipeline.
+
+# Member 4 – Quadtree Decoder
+
+## Overview
+This module is responsible for decoding compressed image data using the Quadtree algorithm and reconstructing the original image dimensions.
+
+## Implemented Tasks
+
+### 1. Decode Quadtree Blocks
+- Implemented `decode_block(bits, pos, size)`.
+- Reads the encoded bitstream recursively.
+- Handles Leaf blocks by reading their average pixel value.
+- Handles Split blocks by decoding four child blocks.
+- Reconstructs blocks in Top-Left, Top-Right, Bottom-Left, Bottom-Right order.
+
+### 2. Reconstruct Complete Image
+- Implemented `decode_image(path)`.
+- Reads the compressed file and extracts its header information.
+- Decodes image tiles in reading order.
+- Combines all decoded tiles into one complete image.
+
+### 3. Padding Removal
+- Calculates the padded image dimensions using the original height, width, and tile size.
+- Reconstructs the padded image.
+- Removes extra padding pixels to restore the original image dimensions.
+
+### 4. Standalone Decoding
+- Decodes images directly from the compressed `.qtc` file.
+- Uses the header to retrieve the original image dimensions and tile size.
+- Does not require the original image during decoding.
+
+## Testing
+
+The decoder was tested using Python's `unittest` framework.
+
+**Test Cases:**
+1. Official Quadtree decoding example.
+2. Single pixel decoding.
+3. Leaf block decoding.
+4. Complete image decoding with padding.
+5. Invalid block size handling.
+6. Incomplete bitstream handling.
+
+### Test Results
+
+All 6 unit tests passed successfully.
+
+```text
+Ran 6 tests in 0.623s
+
+OK
+```
+
+## Dependencies
+- NumPy
+- Python unittest
+- Member 2 Bitstream Module
+- Member 3 Encoder Module
+
+## How to Run Tests
+
+From the project root directory, run:
+
+```bash
+python -m unittest discover -s tests -p "test_member4_decoder.py" -v
+```
+
+## Main Functions
+
+| Function | Description |
+|---|---|
+| `decode_block()` | Decodes one Quadtree block recursively. |
+| `decode_image()` | Reconstructs the complete image from a compressed file. |
+
+## Output
+The decoder returns a reconstructed grayscale image as a NumPy array with:
+- Original image height and width.
+- `uint8` pixel data type.
+- Padding removed.
