@@ -115,3 +115,32 @@ Run bitstream tests:
 ```bash
 python -m unittest tests/test_member2_bitstream.py -v
 ```
+## Member 3 — Quadtree Encoder (`src/member3_encoder.py`)
+
+Implements the recursive quadtree encoding algorithm used to compress grayscale image tiles:
+
+- **Image Padding (`pad_image(img, tile)`):** Pads grayscale images so their height and width are multiples of the tile size (64 × 64 by default). Uses edge replication (`mode="edge"`) to extend the last row and column instead of introducing zero-valued pixels.
+- **Block Analysis (`encode_block(block, threshold)`):** Calculates the intensity range of each block using `max(block) - min(block)` to determine whether the block should be represented as a leaf or subdivided.
+- **Leaf Detection:** If the intensity range is less than or equal to the specified threshold, the block is encoded as a leaf using a `0` bit followed by its rounded average pixel value stored in 8 bits.
+- **Recursive Splitting:** If the intensity range exceeds the threshold, the block is subdivided into four equal quadrants. A `1` bit indicates a split.
+- **Traversal Order:** Processes quadrants recursively in the required order: Top-Left (TL), Top-Right (TR), Bottom-Left (BL), and Bottom-Right (BR).
+- **Single-Pixel Blocks:** Blocks of size 1 × 1 cannot be subdivided, so their pixel values are stored directly using 8 bits.
+
+**Bitstream Format:**
+
+| Block Type | Encoded Representation |
+| :--- | :--- |
+| Split | `1` |
+| Leaf | `0` + 8-bit rounded average |
+| Single pixel | 8-bit pixel value |
+
+**Testing:**
+
+The implementation was tested independently using:
+- Image padding and output dimension verification.
+- Constant blocks and leaf detection.
+- A single-pixel block.
+- Maximum threshold behavior.
+- The official 4 × 4 quadtree example from the project specification, which produces exactly **61 bits**.
+
+The implementation is kept modular in `src/member3_encoder.py` and is ready for integration with Member 4's decoder and Member 5's compression pipeline.
