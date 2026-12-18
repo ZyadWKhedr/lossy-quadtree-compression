@@ -30,10 +30,6 @@
 ### 4. `category_4_low_light` (5 photos)
 - `lowlight_01.heic` — Dark cinema screen during movie
 - `lowlight_02.jpg` — Bibliotheca Alexandrina roof and night sky
-- `lowlight_03.jpeg` — Dimly lit street at night
-- `lowlight_04.jpeg` — Night street with person smiling at camera *(verify person's consent per project rules)*
-- `lowlight_05.jpg` — Night cityscape / road *(note: rotated 90 degrees)*
-
-## Notes for Member 1 Preprocessing
-- **HEIC files (9 images):** `cv2.imread` and default `PIL.Image.open` cannot read `.heic` directly without `pillow-heif` (or converting/decoding to `.png`/`.jpg` during preprocessing into `data/processed/`).
-- **Privacy / quality checks:** Confirm consent for the person visible in `lowlight_04.jpeg` (or swap it if needed), and optionally crop the black letterbox bars on `indoor_05.png` / emoji bar on `indoor_04.jpg` if you want cleaner grayscale inputs.
+- `lowlight_03.jpg` — Dimly lit street at night
+- `lowlight_04.jpg` — Night street with person smiling at camera
+- `lowlight_05.jpg` — Night cityscape / road
