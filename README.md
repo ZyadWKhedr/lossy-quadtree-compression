@@ -23,6 +23,7 @@ Repository structure for Team 33's Data Compression course project (**Problem 2:
 │   └── dataset_notes.md               # Category documentation & image inventory
 ├── src/                               # Modular implementation per member
 │   ├── __init__.py
+│   ├── preprocessing.py               # Grayscale (8-bit) & <= 512 px dataset preprocessing
 │   ├── member1_baseline.py            # Dataset prep + uniform quantizer baseline (k = 1..7)
 │   ├── member2_bitstream.py           # write_bits, read_bits, bit packing & binary header
 │   ├── member3_encoder.py             # pad_image, encode_block, quadtree splitting (TL, TR, BL, BR)
@@ -46,7 +47,7 @@ Repository structure for Team 33's Data Compression course project (**Problem 2:
 
 | Member | Focus | Target Files |
 | :--- | :--- | :--- |
-| **Member 1** | Dataset preparation (20+ photos, 4 categories, 8-bit grayscale, max side 512) & uniform quantizer baseline (`k = 1..7`, CR & RMSE) | `data/`, `src/member1_baseline.py` |
+| **Member 1** | Dataset preparation (20+ photos, 4 categories, 8-bit grayscale, max side 512) & uniform quantizer baseline (`k = 1..7`, CR & RMSE) | `data/`, `src/preprocessing.py`, `src/member1_baseline.py`, `tests/test_member1_baseline.py` |
 | **Member 2** | Bitstream & file handling (`write_bits`, `read_bits`, packing/padding, binary header) | `src/member2_bitstream.py` |
 | **Member 3** | Quadtree encoder (`pad_image`, `encode_block`, recursive split/leaf, TL-TR-BL-BR order) | `src/member3_encoder.py` |
 | **Member 4** | Quadtree decoder (`decode_block`, tile reconstruction, padding removal, standalone decode) | `src/member4_decoder.py` |
@@ -65,3 +66,40 @@ Repository structure for Team 33's Data Compression course project (**Problem 2:
   - `decode_block(bits, pos, size)`
   - `encode_image(img, path, setting)`
   - `decode_image(path)`
+
+## Member 1 — Dataset Preprocessing & Uniform Quantizer Baseline
+
+### 1. Dataset Preprocessing (`src/preprocessing.py`)
+Prepares the raw personal photos in `data/raw/` so every team member works on identical, spec-compliant inputs:
+- **Supported inputs:** Reads standard formats (`.jpg`, `.jpeg`, `.png`, `.bmp`, `.tif`, `.tiff`, `.webp`) as well as Apple `.heic`/`.heif` photos via `pillow-heif`, while skipping hidden files such as `.gitkeep`.
+- **Orientation fix:** Applies `ImageOps.exif_transpose()` before resizing so phone photos keep their correct upright orientation.
+- **Grayscale & Resize:** Converts every image to **8-bit grayscale** (`mode = "L"`) and scales down with `LANCZOS` resampling (preserving aspect ratio) whenever the longest side exceeds **512 pixels**.
+- **Lossless Output:** Saves processed images as `.png` files in `data/processed/<category>/` (avoiding extra JPEG compression artifacts before our own compressor runs) and records dimensions and pixel counts in `data/processed/dataset_summary.csv`.
+
+Run preprocessing:
+```bash
+python src/preprocessing.py
+```
+
+### 2. Uniform Quantizer Baseline (`src/member1_baseline.py`)
+Implements the lecture uniform quantizer baseline on the 20 processed images (`3,742,720` total pixels) for bit depths `k = 1..7`:
+- **Step size:** `step = 256 // (2 ** k)` (`128, 64, 32, 16, 8, 4, 2`).
+- **Quantize & Reconstruct:** Maps each pixel to `q = img // step` and reconstructs the bin midpoint `recon = q * step + step // 2`, bounding per-pixel error within `step / 2`.
+- **Metrics:** Computes **Compression Ratio** (`CR = (8 * pixels) / (k * pixels) = 8 / k`) and **Global RMSE** (`sqrt(sum_squared_error / total_pixels)`) across the full dataset and per category, and identifies the worst-performing file for each `k`.
+- **Outputs:** Writes `outputs/results/baseline_overall.csv`, `outputs/results/baseline_by_category.csv`, and `outputs/results/baseline_per_image.csv`. Full details are documented in `docs/member_notes/member1_notes.md`.
+
+Run baseline evaluation and tests:
+```bash
+python src/member1_baseline.py
+python -m unittest tests/test_member1_baseline.py -v
+```
+
+| `k` (bpp) | Step | CR | Global RMSE | Worst File | Worst RMSE |
+| :---: | :---: | :---: | :---: | :--- | :---: |
+| 1 | 128 | 8.0000 | 34.4226 | `category_4_low_light/lowlight_05.png` | 46.6077 |
+| 2 | 64 | 4.0000 | 18.4960 | `category_4_low_light/lowlight_01.png` | 22.3719 |
+| 3 | 32 | 2.6667 | 9.3372 | `category_2_indoor/indoor_05.png` | 10.6609 |
+| 4 | 16 | 2.0000 | 4.6755 | `category_2_indoor/indoor_05.png` | 5.2436 |
+| 5 | 8 | 1.6000 | 2.3491 | `category_2_indoor/indoor_05.png` | 2.6474 |
+| 6 | 4 | 1.3333 | 1.2287 | `category_2_indoor/indoor_05.png` | 1.3932 |
+| 7 | 2 | 1.1429 | 0.7087 | `category_2_indoor/indoor_05.png` | 0.7643 |
