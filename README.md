@@ -244,3 +244,38 @@ python -m src.member5_integration
 | `16` | 2.5964 | 2.6417 | `category_2_indoor/indoor_03.png` | 3.2389 | `category_1_outdoor/outdoor_03.png` | 1.1609 |
 | `32` | 4.1311 | 5.1944 | `category_2_indoor/indoor_03.png` | 6.3594 | `category_1_outdoor/outdoor_03.png` | 1.5117 |
 | `64` | 8.1884 | 9.7723 | `category_1_outdoor/outdoor_03.png` | 13.2040 | `category_1_outdoor/outdoor_03.png` | 2.6472 |
+
+## Member 6 — Visualization & Analysis (`src/member6_visualization.py`)
+
+Evaluates all 20 processed images at `SETTINGS = [0, 8, 16, 32, 64]` by writing **real `.qtc` files** through Member 5's `encode_image` / `decode_image`, decoding them back before computing metrics, and reusing Member 1's uniform quantizer baseline (`k = 1..7`) for comparison. Detailed discussion is in `docs/member_notes/member6_notes.md`.
+
+### What It Computes
+
+- **On-disk rate–distortion:** Compression ratio is `CR = 8 × pixels / file_bits` using the actual file size on disk (header, tree flags, leaf values, and byte padding included); distortion is pixel RMSE. Produces overall, per-category, and per-image RD tables and curves against the uniform quantizer baseline.
+- **Bit breakdown:** Parses the real `.qtc` bitstream to count split-flag bits, leaf-flag bits, leaf-value bits, 72-bit header bits, and byte padding, verifying that every bit in each file is accounted for.
+- **Quadtree block outlines:** Rasterizes leaf boundaries on three representative images covering different content types (`outdoor_05`, `text_02`, `lowlight_05`) at `T = 32`, showing the original with outline overlay and the decoded reconstruction.
+- **Blockiness vs RMSE:** Measures introduced seam jumps at leaf boundaries, the boundary-edge fraction, pixel-weighted mean leaf side, share of pixels in large leaves (≥ 16 px and ≥ 32 px), and maximum absolute error, then correlates them with RMSE overall, by threshold, and per image.
+
+### Generated Outputs
+
+| Output | Files |
+| :--- | :--- |
+| Compressed files and reconstructions | `outputs/compressed/<category>/<stem>_t<T>.qtc`, `outputs/reconstructed/<category>/<stem>_t<T>.png` |
+| RD tables | `outputs/results/quadtree_overall.csv`, `quadtree_by_category.csv`, `quadtree_per_image.csv`, `bit_breakdown_*.csv`, `blockiness_*.csv` |
+| RD figures | `outputs/figures/rd_curve_overall.png`, `rd_curve_by_category.png`, `rd_curve_category_*.png` |
+| Bit-share figures | `outputs/figures/bit_breakdown_overall.png`, `bit_breakdown_by_category.png` |
+| Outline figures | `outputs/figures/quadtree_outlines.png`, `quadtree_outline_outdoor_05.png`, `quadtree_outline_text_02.png`, `quadtree_outline_lowlight_05.png` |
+| Blockiness figures | `outputs/figures/blockiness_vs_rmse.png`, `blockiness_examples.png` |
+
+### Key Findings
+
+- **RD performance:** Overall RMSE rises from `0.000` at `T=0` (CR 0.977) to `9.772` at `T=64` (CR 8.188). The quadtree curve stays far below the uniform quantizer baseline at matched CR (baseline RMSE is about 3.0–3.7× higher), and all four categories follow the same pattern; low light reaches the highest CR (14.85 at `T=64`) because of large flat dark regions.
+- **Split/leaf bit shares:** Leaf values account for 95.84% of bits at `T=0`, falling to 90.85% at `T=64`. Split-flag share stays nearly flat (3.99% → 3.78%) while leaf-flag share grows from 0.167% to 5.33%; tree overhead grows from 4.16% to 9.11% of file bits.
+- **Blockiness vs RMSE:** Images look slightly soft at `T = 8`, show mild blocking in smooth regions at `T = 16`, clear large square patches at `T = 32`, and strong blocking/smearing at `T = 64`, especially in low-light and smooth outdoor areas. RMSE tracks the overall severity closely across the full dataset (Pearson `r = 0.976` with seam jump; all per-image RMSE values increase monotonically with `T`), but within a single threshold it does not reliably rank visible blockiness (per-threshold `r = 0.59–0.81`); for example at `T = 64`, `lowlight_05` has a lower RMSE than `text_02` but much stronger seams and larger leaves.
+
+### Run
+
+```bash
+python src/member6_visualization.py
+python -m unittest discover -s tests -p "test_member6_visualization.py" -v
+```
