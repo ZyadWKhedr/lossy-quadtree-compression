@@ -51,7 +51,7 @@ Repository structure for Team 33's Data Compression course project (**Problem 2:
 | **Member 2** | Bitstream & file handling (`write_bits`, `read_bits`, packing/padding, binary header) | `src/member2_bitstream.py`, `tests/test_member2_bitstream.py` |
 | **Member 3** | Quadtree encoder (`pad_image`, `encode_block`, recursive split/leaf, TL-TR-BL-BR order) | `src/member3_encoder.py` |
 | **Member 4** | Quadtree decoder (`decode_block`, tile reconstruction, padding removal, standalone decode) | `src/member4_decoder.py` |
-| **Member 5** | Integration & evaluation (`encode_image`, `decode_image`, test `[0, 8, 16, 32, 64]`, CR/RMSE, worst file) | `src/member5_integration.py`, `outputs/` |
+| **Member 5** | Integration & evaluation (`encode_image`, `decode_image`, test `[0, 8, 16, 32, 64]`, CR/RMSE, worst file) | `src/member5_integration.py`, `tests/test_member5_integration.py`, `outputs/` |
 | **Member 6** | Visualization & analysis (RD curves vs baseline, category curves, 3 block-outline images, split/leaf share, blockiness/RMSE analysis) | `src/member6_visualization.py`, `outputs/figures/` |
 | **Member 7** | Testing, final integration (`team_33.py`), standalone & CR verification, final report (<= 6 pages) | `tests/`, `docs/report/`, `submission/` |
 
@@ -223,3 +223,24 @@ The decoder returns a reconstructed grayscale image as a NumPy array with:
 - Original image height and width.
 - `uint8` pixel data type.
 - Padding removed.
+
+## Member 5 — Compression Integration & Evaluation (`src/member5_integration.py`)
+
+Integrates the bitstream header/packer (Member 2), recursive quadtree encoder (Member 3), and standalone quadtree decoder (Member 4), then evaluates all 20 preprocessed images across `SETTINGS = [0, 8, 16, 32, 64]`:
+- `encode_image(img, path, setting)`: pads `img` to 64×64 tiles, encodes each tile in reading order, prepends the 72-bit header, and writes the real binary `.qtc` file via `write_bits`.
+- `decode_image(path)`: re-exported from `src/member4_decoder.py` to reconstruct the original `uint8` image from the `.qtc` file alone.
+- Computes **total CR** (`8 * total_pixels / total_file_bits` from actual disk size), **global RMSE**, per-category metrics, and worst-performing files (`outputs/results/quadtree_overall.csv`, `quadtree_by_category.csv`, `quadtree_per_image.csv`).
+
+Run integration tests and full evaluation:
+```bash
+python -m unittest tests/test_member5_integration.py -v
+python -m src.member5_integration
+```
+
+| Setting (`T`) | Total CR | Global RMSE | Worst RMSE File | Worst RMSE | Worst CR File | Worst CR |
+| :---: | :---: | :---: | :--- | :---: | :--- | :---: |
+| `0` | 0.9772 | 0.0000 | *(all lossless)* | 0.0000 | `category_2_indoor/indoor_04.png` | 0.8537 |
+| `8` | 1.8785 | 1.3078 | `category_1_outdoor/outdoor_02.png` | 1.5968 | `category_1_outdoor/outdoor_03.png` | 1.0334 |
+| `16` | 2.5964 | 2.6417 | `category_2_indoor/indoor_03.png` | 3.2389 | `category_1_outdoor/outdoor_03.png` | 1.1609 |
+| `32` | 4.1311 | 5.1944 | `category_2_indoor/indoor_03.png` | 6.3594 | `category_1_outdoor/outdoor_03.png` | 1.5117 |
+| `64` | 8.1884 | 9.7723 | `category_1_outdoor/outdoor_03.png` | 13.2040 | `category_1_outdoor/outdoor_03.png` | 2.6472 |
