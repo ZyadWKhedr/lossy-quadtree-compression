@@ -19,8 +19,9 @@ SETTINGS = [0, 8, 16, 32, 64]
 TILE_SIZE = 64
 
 
-def encode_image(img: np.ndarray, path, setting: int, tile_size: int = TILE_SIZE) -> int:
+def encode_image(img: np.ndarray, path, setting: int) -> int:
     """Encode a 2-D uint8 image with Quadtree compression and write to a binary file."""
+    tile_size = TILE_SIZE
     arr = np.asarray(img)
     if arr.ndim != 2:
         raise ValueError(f"Expected 2-D grayscale image, got shape {arr.shape}")

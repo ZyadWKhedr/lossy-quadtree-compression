@@ -822,7 +822,7 @@ def make_blockiness_rows(rows: Sequence[dict]) -> list[dict]:
 def _save_figure(fig: plt.Figure, output_path: str | Path) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_path, dpi=200, bbox_inches="tight")
+    fig.savefig(output_path, dpi=200, bbox_inches="tight", pad_inches=0.15)
     plt.close(fig)
     return output_path
 
@@ -929,7 +929,7 @@ def _add_rd_note(ax: plt.Axes) -> None:
     ax.text(
         0.985,
         0.02,
-        "better: lower / further left",
+        "better: lower / further right",
         transform=ax.transAxes,
         ha="right",
         va="bottom",
@@ -1002,8 +1002,7 @@ def plot_rd_curves_by_category(
         ax.set_title(f"{label} ({images} images)", fontweight="semibold")
         if ax in flat_axes[:2]:
             ax.set_xlabel("")
-        if ax not in (flat_axes[0], flat_axes[2]):
-            ax.set_ylabel("")
+        ax.set_ylabel("")
 
     _, global_ylim = _rd_limits(all_baseline, all_quadtree)
     for idx, ax in enumerate(flat_axes):
@@ -1028,8 +1027,8 @@ def plot_rd_curves_by_category(
         fontweight="bold",
         y=0.985,
     )
-    fig.supylabel("RMSE (gray levels)", x=0.015)
-    fig.tight_layout(rect=(0.025, 0.0, 1.0, 0.90))
+    fig.supylabel("RMSE (gray levels)", x=0.018, fontsize=11)
+    fig.tight_layout(rect=(0.04, 0.0, 1.0, 0.90))
     return _save_figure(fig, output_path)
 
 

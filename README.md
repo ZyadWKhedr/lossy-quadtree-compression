@@ -279,3 +279,25 @@ Evaluates all 20 processed images at `SETTINGS = [0, 8, 16, 32, 64]` by writing 
 python src/member6_visualization.py
 python -m unittest discover -s tests -p "test_member6_visualization.py" -v
 ```
+
+## Member 7 — Testing, Report & Final Integration (`submission/team_33.py`, `docs/report/`)
+
+Consolidates Members 1–6 into a single standalone submission file, verifies full specification compliance, and produces the final **6-page A4 report PDF**. Detailed notes and oral-discussion prep are in `docs/member_notes/member7_notes.md` and `docs/member_notes/live_discussion_prep.md`.
+
+### Deliverables Completed
+- **Standalone submission (`submission/team_33.py`):** Zero `src.*` imports, zero disallowed compression libraries (AST-verified), zero import-time side effects (no I/O, stdout, or Matplotlib backend init on import), exact constants (`TEAM = 33`, `PROBLEM = 2`, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`), exact 7 function signatures (`encode_image(img, path, setting)` fixed to strictly 3 parameters in both `src/member5_integration.py` and `submission/team_33.py`), exact half-up rounding `int(np.floor(np.mean(sub) + 0.5))`, and relative `__file__` path resolution.
+- **Test fixes & comprehensive verification (`tests/test_member7_final_integration.py`):** Fixed NumPy 2.x `uint8` overflow in `test_member6_visualization.py`, isolated CSV writes in `test_member1_baseline.py` to a temp directory, converted `test_member3_encoder.py` to `unittest.TestCase` (with `.5` rounding, aligned padding, and `1×1` tests), and added 8 final integration/audit tests.
+- **Dataset thumbnails & final 6-page report:** Added `docs/report/generate_report.py` generating `outputs/figures/dataset_thumbnails.png`, `docs/report/team_33_report.html`, and `docs/report/team_33_report.pdf` (verified **6 A4 pages** via `pdfinfo` and visually inspected page-by-page via `pdftoppm`).
+- **Member notes & live prep:** Consolidated `docs/member_notes/member3_notes.md`, `member4_notes.md`, `member7_notes.md`, and `live_discussion_prep.md`.
+
+### Run Final Submission, Tests & Report Builder
+```bash
+# Run standalone single-file submission (measured runtime: 46.23s total)
+uv run --offline --with numpy --with pillow --with matplotlib python3 submission/team_33.py
+
+# Run complete unit & audit suite (44/44 passed in 48.24s)
+uv run --offline --with numpy --with pillow --with matplotlib python3 -m unittest discover -s tests -v
+
+# Regenerate dataset thumbnails & 6-page PDF report (after filling member names & Drive link)
+uv run --offline --with numpy --with pillow --with matplotlib python3 docs/report/generate_report.py
+```

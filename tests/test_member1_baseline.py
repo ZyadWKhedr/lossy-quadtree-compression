@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 import numpy as np
 
@@ -46,7 +47,8 @@ class TestMember1Baseline(unittest.TestCase):
             uniform_quantize(img, 8)
 
     def test_rmse_decreases_as_k_increases(self) -> None:
-        results = evaluate_baseline()
+        with tempfile.TemporaryDirectory() as tmp:
+            results = evaluate_baseline(results_dir=Path(tmp))
         rmses = [row["rmse"] for row in results["overall"]]
         crs = [row["cr"] for row in results["overall"]]
         self.assertEqual(len(rmses), 7)

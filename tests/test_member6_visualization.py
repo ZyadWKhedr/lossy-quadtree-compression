@@ -286,7 +286,9 @@ class TestMember6Visualization(unittest.TestCase):
                 rows = np.arange(24, dtype=np.int32)[:, None] * 3
                 cols = np.arange(32, dtype=np.int32)[None, :] * 2
                 image = ((rows + cols + shift) % 256).astype(np.uint8)
-                image[10:18, 12:22] = (image[10:18, 12:22] + 90) % 256
+                image[10:18, 12:22] = (
+                    (image[10:18, 12:22].astype(np.int32) + 90) % 256
+                ).astype(np.uint8)
                 Image.fromarray(image).save(processed / category / name)
 
             results = run_analysis(
