@@ -1,6 +1,6 @@
 
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps # Pillow for image coordinates, dimensions, or scaling
 import csv
 
 try:
@@ -55,7 +55,7 @@ def resize_image(image: Image.Image) -> Image.Image:
 
     return image.resize(
         (new_width, new_height),
-        Image.Resampling.LANCZOS,
+        Image.Resampling.LANCZOS, #  mathematical filter used to calculate new pixel values when resizing an image
     )
 
 
@@ -66,16 +66,16 @@ def preprocess_image(
     """Convert an image to grayscale and resize it."""
 
     with Image.open(source_path) as opened:
-        original = ImageOps.exif_transpose(opened)
+        original = ImageOps.exif_transpose(opened) # Physically rotate the image pixels to match its EXIF orientation tag (common in phone photos to save processing power) before stripping metadata
         original_width, original_height = original.size
 
         # Convert to 8-bit grayscale.
-        grayscale = original.convert("L")
+        grayscale = original.convert("L") 
 
         # Resize if necessary.
         processed = resize_image(grayscale)
 
-        # Save as PNG to avoid introducing additional lossy artifacts.
+        # Save as PNG
         destination_path.parent.mkdir(
             parents=True,
             exist_ok=True,

@@ -29,7 +29,7 @@ def pad_image(img, tile):
     padded_img = np.pad(
         img,
         ((0, pad_bottom), (0, pad_right)),
-        mode="edge"
+        mode="edge" # copies border pixels instead of adding black(0) pixels
     )
 
     return padded_img.astype(np.uint8)

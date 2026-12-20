@@ -16,11 +16,11 @@ def load_processed_dataset(
     if not processed_dir.exists():
         raise FileNotFoundError(f"Processed directory not found: {processed_dir}")
 
-    dataset: list[tuple[str, str, np.ndarray]] = []
-    for category_dir in sorted(p for p in processed_dir.iterdir() if p.is_dir()):
-        for image_path in sorted(category_dir.glob("*.png")):
-            with Image.open(image_path) as img:
-                gray = img.convert("L")
+    dataset: list[tuple[str, str, np.ndarray]] = [] # list to store the dataset -> (category, filename, numpy array)
+    for category_dir in sorted(p for p in processed_dir.iterdir() if p.is_dir()): # iterate through categories 
+        for image_path in sorted(category_dir.glob("*.png")):# iterate through images in each category 
+            with Image.open(image_path) as img: # open image
+                gray = img.convert("L") # convert to grayscale if not converted
                 arr = np.asarray(gray, dtype=np.uint8)
             dataset.append((category_dir.name, image_path.name, arr))
 

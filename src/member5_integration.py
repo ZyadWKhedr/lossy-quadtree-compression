@@ -1,22 +1,26 @@
 from pathlib import Path
 import csv
 import math
+import sys
 import numpy as np
 from PIL import Image
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.member1_baseline import compute_sse_and_pixels, load_processed_dataset
 from src.member2_bitstream import encode_header, write_bits
 from src.member3_encoder import encode_block, pad_image
 from src.member4_decoder import decode_image
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 COMPRESSED_DIR = PROJECT_ROOT / "outputs" / "compressed"
 RECONSTRUCTED_DIR = PROJECT_ROOT / "outputs" / "reconstructed"
 RESULTS_DIR = PROJECT_ROOT / "outputs" / "results"
 
-SETTINGS = [0, 8, 16, 32, 64]
-TILE_SIZE = 64
+SETTINGS = [0, 8, 16, 32, 64] # threshold values
+TILE_SIZE = 64 # tile size for quadtree compression
 
 
 def encode_image(img: np.ndarray, path, setting: int) -> int:
