@@ -1,6 +1,4 @@
-# Lossy Image Compression — Team 33 (Quadtree Compression)
-
-Repository structure for Team 33's Data Compression course project (**Problem 2: Quadtree Compression**, `TEAM = 33`, `DATA = "photos"`, `SETTINGS = [0, 8, 16, 32, 64]`).
+# Lossy Image Compression — (Quadtree Compression)
 
 ## Project Structure
 
